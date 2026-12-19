@@ -26,7 +26,13 @@ from app.mcp.server import mcp
 from app.services.dump_recovery import recover_orphaned_dump_runs, recover_pending_create_entities
 from app.services.dump_worker import get_worker
 from app.services.mounts import effective_runtime_mode
-from app.services.pipeline import backfill_entity_types, cleanup_metadata_orphans, recover_interrupted_indexing
+from app.services.pipeline import (
+    backfill_entity_types,
+    cleanup_metadata_orphans,
+    recover_interrupted_indexing,
+    recover_interrupted_parse,
+    recover_interrupted_parsed,
+)
 from app.services.usage_stats import is_important_api, is_ui_poll_api, usage_stats
 
 configure_logging()
@@ -44,6 +50,12 @@ async def lifespan(app: FastAPI):
     init_db(settings.db_path)
     cleanup_metadata_orphans()
     backfill_entity_types()
+    n_parse = recover_interrupted_parse()
+    if n_parse:
+        log.info("resumed %s interrupted parse job(s)", n_parse)
+    n_parsed = recover_interrupted_parsed()
+    if n_parsed:
+        log.info("resumed %s interrupted parsed entity(ies) into reindex", n_parsed)
     n_resume = recover_interrupted_indexing()
     if n_resume:
         log.info("resumed %s interrupted indexing job(s)", n_resume)

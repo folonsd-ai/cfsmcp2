@@ -2870,6 +2870,87 @@ def _try_acquire_reindex_lock(entity_id: int) -> threading.Lock | None:
     return lock
 
 
+_INTERRUPTED_PARSE_STATUSES = ("parsing", "uploaded", "loading_modules")
+
+
+def recover_interrupted_parse() -> int:
+    """After process restart, parsing/uploaded is a stale lock — re-queue parse.
+
+    Parse progress is not resumed from the last percent: dump_file_state stamps
+    are written only after a successful parse, so a new pass skips unchanged
+    path-mode files and finishes cleanup/finalize.
+    """
+    from app.services import jobs
+
+    conn = connect(settings.db_path)
+    try:
+        placeholders = ",".join("?" for _ in _INTERRUPTED_PARSE_STATUSES)
+        rows = conn.execute(
+            f"""
+            SELECT id, name, status
+            FROM entities WHERE status IN ({placeholders})
+            ORDER BY id
+            """,
+            _INTERRUPTED_PARSE_STATUSES,
+        ).fetchall()
+    finally:
+        conn.close()
+    n = 0
+    for r in rows:
+        eid = int(r["id"])
+        name = r["name"] or str(eid)
+        status = str(r["status"] or "")
+        log.warning(
+            "resume interrupted parse entity=%s name=%s status=%s",
+            eid,
+            name,
+            status,
+        )
+        usage_stats.record_lifecycle(
+            "resume_parse",
+            f"{name} {status}",
+        )
+        jobs.submit(parse_entity, eid)
+        n += 1
+    return n
+
+
+def recover_interrupted_parsed() -> int:
+    """After process restart, status=parsed means reindex never claimed the slot."""
+    from app.services import jobs
+
+    conn = connect(settings.db_path)
+    try:
+        rows = conn.execute(
+            """
+            SELECT id, name, object_count
+            FROM entities
+            WHERE status='parsed' AND COALESCE(object_count, 0) > 0
+            ORDER BY id
+            """
+        ).fetchall()
+    finally:
+        conn.close()
+    n = 0
+    for r in rows:
+        eid = int(r["id"])
+        name = r["name"] or str(eid)
+        objects = int(r["object_count"] or 0)
+        log.warning(
+            "resume interrupted parsed entity=%s name=%s objects=%s",
+            eid,
+            name,
+            objects,
+        )
+        usage_stats.record_lifecycle(
+            "resume_parsed",
+            f"{name} objects={objects}",
+        )
+        jobs.submit(reindex_entity, eid, resume=True)
+        n += 1
+    return n
+
+
 def recover_interrupted_indexing() -> int:
     """After process restart, status=indexing is a stale lock — resume remaining embeds."""
     from app.services import jobs

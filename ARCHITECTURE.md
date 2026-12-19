@@ -1,6 +1,6 @@
 # ARCHITECTURE — cfsmcp2
 
-Версия документа: **1.5** · дата: **2026-08-25** · продукт **0.2.40**
+Версия документа: **1.5** · дата: **2026-08-25** · продукт **0.2.41**
 
 ---
 
@@ -30,7 +30,7 @@
 │  Browser UI (index.html, i18n.js, ide-console.css, JSZip, Chart.js) │
 │  GET /  ·  /static/                                         │
 ├─────────────────────────────────────────────────────────────┤
-│  FastAPI (app/main.py)  version 0.2.40                      │
+│  FastAPI (app/main.py)  version 0.2.41                      │
 │  /api/*  ·  /mcp/  (Streamable HTTP, FastMCP)               │
 ├──────────────┬──────────────────────┬───────────────────────┤
 │  SQLite      │  zvec (per entity)   │  LM Studio :1234      │
@@ -143,7 +143,7 @@ uploaded → parsing → parsed → indexing → ready
 
 Во время parse `indexed_count`/`index_target` несут **проценты** фазы (0..99/100) по этапам (report: по байтам файла; dump: metadata → assets → справка → BSL); UI показывает «N% · N objs · N links». После перехода в `indexing` они снова означают счётчик объектов.
 
-При старте процесса сущности в статусе `indexing` считаются прерванными: `recover_interrupted_indexing()` продолжает оставшиеся эмбеддинги (`resume=True`), без полного пересчёта.
+При старте процесса сущности в статусе `indexing` считаются прерванными: `recover_interrupted_indexing()` продолжает оставшиеся эмбеддинги (`resume=True`), без полного пересчёта. Статусы `parsing` / `uploaded` / `loading_modules` тоже считаются прерванными: `recover_interrupted_parse()` снова ставит `parse_entity` в очередь (для path-режима неизменённые файлы пропускаются по stamp). Статус `parsed` без живой индексации: `recover_interrupted_parsed()` ставит reindex. Если после рестарта строка осталась busy, а в очереди нет задачи, UI показывает «Прервано» и снова открывает «Загрузить».
 
 **«Обновить»:** повторный upload того же типа с `entity_id` **или** `import-path`; режим и **ingest_profile не меняются**; merge по `path` + `content_hash`. Для dump/report из каталога (path / точка монтирования) файлы с тем же `mtime`+`size` **не перечитываются** (`dump_file_state` + `objects.source_rel`); если все stamp совпали — дерево dump не обходится; связи живущих файлов сохраняются; неизменённый `ready` не запускает reindex. Zip-upload по-прежнему полный разбор (каталог переписывается, даты новые).
 
@@ -491,7 +491,7 @@ python -m venv .venv
 
 | Модуль | Роль |
 |---|---|
-| `app/main.py` | FastAPI, static, MCP mount, resume indexing |
+| `app/main.py` | FastAPI, static, MCP mount, resume parse/index |
 | `app/api/entities.py` | upload, upload-dump, import-path, copy, CRUD, reindex, PATCH `source_path` |
 | `app/api/system.py` | pick-path / browse / runtime / suggest-path / peek-source |
 | `app/api/settings.py` | Настройки, db info, список MCP tools (`GET /api/settings/tools`, `lang=ru`) |
