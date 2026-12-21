@@ -27,75 +27,100 @@ description: >-
 Skill — правила поведения агента при вызове MCP tools. **Не поднимает** сервер
 и **не** подключает MCP в клиенте (это — [AGENT-INSTALL.md](../../../AGENT-INSTALL.md)).
 
-### Когда skill уже есть
+Сервер уже может быть установлен: тогда нужна **только** установка или обновление
+skill. Не переустанавливай cfsmcp2, пока пользователь явно не попросил сервер.
 
-Workspace — **клон cfsmcp2** (есть `docker-compose.yml`, `.cursor/skills/cfsmcp2/`):
-ничего копировать не нужно. Агент читает `.cursor/skills/cfsmcp2/SKILL.md`.
+Канон файлов в репозитории (для любого клиента): `.cursor/skills/cfsmcp2/`
+(`SKILL.md`, `reference.md`). Для skill достаточно скачать эти два файла
+с GitHub — клонировать весь репозиторий не нужно. Ветка по умолчанию: `master`.
 
-### Куда класть (Cursor)
+Скачать:
 
-| Область | Путь | Когда |
-|---------|------|-------|
-| **Проект** | `<workspace>/.cursor/skills/cfsmcp2/` | Skill нужен только в этом репозитории |
-| **Глобально** | Linux/macOS: `~/.cursor/skills/cfsmcp2/` | Skill во всех проектах на машине |
-| | Windows: `%USERPROFILE%\.cursor\skills\cfsmcp2\` | |
+- `https://raw.githubusercontent.com/folonsd-ai/cfsmcp2/master/.cursor/skills/cfsmcp2/SKILL.md`
+- `https://raw.githubusercontent.com/folonsd-ai/cfsmcp2/master/.cursor/skills/cfsmcp2/reference.md`
 
-В каталоге должны лежать `SKILL.md` и `reference.md`.
+Если в команде другой URL репозитория — те же пути на ветке по умолчанию этого репо.
 
-**Не** класть в `~/.cursor/skills-cursor/` — это служебный каталог Cursor.
+### Команды агенту
 
-### Способ 1 — команда агенту (рекомендуется)
+Откройте **целевой** проект и отправьте одну фразу. Агент сам скачивает два файла
+skill и ставит их в каталог **своего** клиента.
 
-Откройте **целевой** проект в Cursor и отправьте:
+Только skill (сервер уже стоит или не нужен сейчас; skill мог ещё не стоять):
+
+> Установи или обнови skill cfsmcp2 из `https://github.com/folonsd-ai/cfsmcp2`
+
+Короткие варианты с тем же смыслом:
 
 > Установи skill cfsmcp2 из `https://github.com/folonsd-ai/cfsmcp2`
 
-Агент: прочитает этот `SKILL.md`, клонирует/обновит repo (во временную папку
-или рядом), скопирует `.cursor/skills/cfsmcp2/` в выбранное место, **не затирая**
-другие skills.
+> Обнови skill cfsmcp2 из `https://github.com/folonsd-ai/cfsmcp2`
 
-### Способ 2 — вручную
+Skill и сервер вместе:
 
-```bash
-# 1. Взять skill из репозитория (один раз или для обновления)
-git clone --depth 1 https://github.com/folonsd-ai/cfsmcp2.git /tmp/cfsmcp2
-# или: cd cfsmcp2 && git pull
+> Установи skill cfsmcp2 из `https://github.com/folonsd-ai/cfsmcp2` и подними
+> MCP-сервер по `AGENT-INSTALL.md`.
 
-# 2a. В конкретный проект (Linux / macOS / Git Bash)
-mkdir -p /path/to/your-project/.cursor/skills
-cp -r /tmp/cfsmcp2/.cursor/skills/cfsmcp2 /path/to/your-project/.cursor/skills/
+Фразы «установи», «обнови» и «установи или обнови» — один протокол: скачать
+актуальные `SKILL.md` и `reference.md`, затем положить их в каталог клиента.
 
-# 2b. Глобально (Linux / macOS)
-mkdir -p ~/.cursor/skills
-cp -r /tmp/cfsmcp2/.cursor/skills/cfsmcp2 ~/.cursor/skills/
-```
+### Протокол агента
 
-Windows PowerShell (в проект):
+1. Скачай два файла skill с raw GitHub (ссылки выше) или из URL репозитория
+   в команде. Клон всего репозитория для skill **не** делай. Клон допустим
+   только если скачивание не удалось.
+2. Прочитай скачанный `SKILL.md`.
+3. Определи **текущий** клиент: Cursor, DSH, Claude Code или Codex. Если неясно —
+   спроси один раз.
+4. Спроси, куда класть: **проект** (текущий workspace) или **глобально**. Не выбирай
+   сам, если пользователь путь не назвал.
+5. Запиши `SKILL.md` и `reference.md` в каталог этого клиента. Другие skills
+   не затирай. Перезаписывай только каталог `cfsmcp2`.
+6. Проверь, что целевой `SKILL.md` на месте. Кратко скажи клиент и путь.
+
+Workspace — клон cfsmcp2: в Cursor skill уже лежит в `.cursor/skills/cfsmcp2/`.
+Для DSH, Claude Code и Codex всё равно скопируй файлы в каталог этого клиента,
+если skill нужен именно там.
+
+### Куда класть
+
+| Клиент | Проект | Глобально |
+|--------|--------|-----------|
+| **Cursor** | `<workspace>/.cursor/skills/cfsmcp2/` | `~/.cursor/skills/cfsmcp2/` (Windows: `%USERPROFILE%\.cursor\skills\cfsmcp2\`) |
+| **DSH** | `<workspace>/.dsh/skills/cfsmcp2/` | `~/.dsh/skills/cfsmcp2/` |
+| **Claude Code** | `<workspace>/.claude/skills/cfsmcp2/` | `~/.claude/skills/cfsmcp2/` |
+| **Codex** | `<workspace>/.agents/skills/cfsmcp2/` | `~/.agents/skills/cfsmcp2/` |
+
+- Cursor: **не** класть в `~/.cursor/skills-cursor/` — служебный каталог.
+- DSH также читает `.agents/skills/`; для DSH предпочитай `.dsh/skills/`.
+- Codex: канон — `.agents/skills/`. Устаревшие `.codex/skills/` и `~/.codex/skills/`
+  используй только если этот клиент явно читает именно их.
+- Ставь skill **текущего** клиента, не всех сразу.
+
+### Вручную
+
+Скачай два файла в каталог из таблицы выше. Пример для Cursor в текущий проект
+(Windows PowerShell):
 
 ```powershell
-git clone --depth 1 https://github.com/folonsd-ai/cfsmcp2.git $env:TEMP\cfsmcp2
-New-Item -ItemType Directory -Force -Path ".\.cursor\skills" | Out-Null
-Copy-Item -Recurse -Force "$env:TEMP\cfsmcp2\.cursor\skills\cfsmcp2" ".\.cursor\skills\cfsmcp2"
+New-Item -ItemType Directory -Force -Path ".\.cursor\skills\cfsmcp2" | Out-Null
+$base = "https://raw.githubusercontent.com/folonsd-ai/cfsmcp2/master/.cursor/skills/cfsmcp2"
+Invoke-WebRequest "$base/SKILL.md" -OutFile ".\.cursor\skills\cfsmcp2\SKILL.md"
+Invoke-WebRequest "$base/reference.md" -OutFile ".\.cursor\skills\cfsmcp2\reference.md"
 ```
 
-Глобально на Windows:
-
-```powershell
-New-Item -ItemType Directory -Force -Path "$env:USERPROFILE\.cursor\skills" | Out-Null
-Copy-Item -Recurse -Force "$env:TEMP\cfsmcp2\.cursor\skills\cfsmcp2" "$env:USERPROFILE\.cursor\skills\cfsmcp2"
-```
+Linux / macOS: `curl -fsSL` тех же URL в нужный каталог клиента.
 
 ### Обновление skill
 
-Повторите копирование из свежего клона (способ 2) или команду агенту с `git pull`
-в исходном репозитории. Перезапуск Cursor обычно не нужен; новый чат подхватит
-обновлённый `SKILL.md`.
+Повтори команду агенту или скачай те же два файла заново. Новый чат
+подхватит обновлённый `SKILL.md`.
 
 ### Проверка
 
-- Файл существует: `<целевой-путь>/.cursor/skills/cfsmcp2/SKILL.md`
-- В новом чате Cursor агент может вызвать skill по имени **cfsmcp2** или по
-  запросу про метаданные 1С через cfsmcp2.
+- Файл существует: `<каталог-клиента>/cfsmcp2/SKILL.md`
+- В новом чате агент может опереться на skill **cfsmcp2** при запросе про
+  метаданные 1С через cfsmcp2.
 - Для реальных MCP-вызовов сервер всё равно должен быть online (следующий раздел).
 
 ### Skill + MCP (полная связка)
@@ -105,10 +130,7 @@ Copy-Item -Recurse -Force "$env:TEMP\cfsmcp2\.cursor\skills\cfsmcp2" "$env:USERP
    контексты `ready`.
 3. **MCP в клиенте** — `http://127.0.0.1:8559/mcp/` в `.cursor/mcp.json`.
 
-Команда «всё сразу» агенту:
-
-> Установи skill cfsmcp2 из `https://github.com/folonsd-ai/cfsmcp2` и подними
-> MCP-сервер по `AGENT-INSTALL.md`.
+Команда «всё сразу» агенту — в § «Установить skill».
 
 ## Установить MCP-сервер
 

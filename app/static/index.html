@@ -637,6 +637,12 @@
     .settings-section label { margin:0; }
     .settings-section select { width:100%; max-width:220px; font-size:15.5px; }
     .settings-tools-hint { margin:0 0 10px; font-size:14.5px; color:var(--muted); }
+    .settings-skill-cmd {
+      margin:0; padding:14px; border-radius:12px; background:var(--surface);
+      border:1px solid var(--border); font:14.5px/1.45 var(--font-mono, ui-monospace, monospace);
+      white-space:pre-wrap; word-break:break-word; cursor:pointer; user-select:all;
+    }
+    .settings-skill-cmd.is-copied { outline:2px solid var(--ok, #3a8); }
     .settings-tools-table {
       width:100%; border-collapse:collapse; table-layout:fixed;
       background:var(--surface); border:1px solid var(--border); border-radius:12px; overflow:hidden;
@@ -1886,6 +1892,7 @@
       <div class="modal-tabs" role="tablist" aria-label="Settings">
         <button type="button" class="modal-tab active" role="tab" id="appSettingsTabGeneral" data-settings-tab="general" aria-selected="true" data-i18n="appSettings.tabGeneral">Общие</button>
         <button type="button" class="modal-tab" role="tab" id="appSettingsTabTools" data-settings-tab="tools" aria-selected="false">Tools (0)</button>
+        <button type="button" class="modal-tab" role="tab" id="appSettingsTabSkill" data-settings-tab="skill" aria-selected="false" data-i18n="appSettings.tabSkill">Skill</button>
       </div>
       <div class="modal-tab-panel" data-settings-panel="general" role="tabpanel">
         <div class="settings-stack">
@@ -1996,6 +2003,9 @@
           </thead>
           <tbody id="settingsToolsBody"></tbody>
         </table>
+      </div>
+      <div class="modal-tab-panel" data-settings-panel="skill" role="tabpanel" hidden>
+        <pre class="settings-skill-cmd" id="skillUpdateCmd" data-i18n="appSettings.skillUpdateCmd" data-i18n-title="appSettings.skillUpdateCopy" title="Щёлкните, чтобы скопировать">Установи или обнови skill cfsmcp2 из `https://github.com/folonsd-ai/cfsmcp2`</pre>
       </div>
     </div>
   </div>
@@ -8483,6 +8493,19 @@
     });
     appSettingsModal.querySelectorAll('[data-settings-tab]').forEach((btn) => {
       btn.addEventListener('click', () => setAppSettingsTab(btn.getAttribute('data-settings-tab')));
+    });
+    document.getElementById('skillUpdateCmd')?.addEventListener('click', async () => {
+      const el = document.getElementById('skillUpdateCmd');
+      if (!el) return;
+      const text = (el.textContent || '').trim();
+      if (!(await copyTextToClipboard(text))) return;
+      el.classList.add('is-copied');
+      el.setAttribute('title', t('appSettings.skillUpdateCopied'));
+      clearTimeout(el._copiedTimer);
+      el._copiedTimer = setTimeout(() => {
+        el.classList.remove('is-copied');
+        el.setAttribute('title', t('appSettings.skillUpdateCopy'));
+      }, 1200);
     });
     document.getElementById('statsWindowSec').addEventListener('change', async () => {
       const sec = Number(document.getElementById('statsWindowSec').value);

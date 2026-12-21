@@ -1,6 +1,6 @@
 # ARCHITECTURE — cfsmcp2
 
-Версия документа: **1.5** · дата: **2026-08-25** · продукт **0.2.41**
+Версия документа: **1.5** · дата: **2026-08-25** · продукт **0.2.42**
 
 ---
 
@@ -30,7 +30,7 @@
 │  Browser UI (index.html, i18n.js, ide-console.css, JSZip, Chart.js) │
 │  GET /  ·  /static/                                         │
 ├─────────────────────────────────────────────────────────────┤
-│  FastAPI (app/main.py)  version 0.2.41                      │
+│  FastAPI (app/main.py)  version 0.2.42                      │
 │  /api/*  ·  /mcp/  (Streamable HTTP, FastMCP)               │
 ├──────────────┬──────────────────────┬───────────────────────┤
 │  SQLite      │  zvec (per entity)   │  LM Studio :1234      │
@@ -374,7 +374,7 @@ search_metadata | semantic_search   (context может быть tag:…; compac
 | Tags | OR-фильтр; batch enable/disable |
 | Копия | Готовую сущность можно скопировать под новым именем |
 | «Источник конфигурации» | Editable path + **«Сохранить»** (PATCH `source_path` **без ingest** — смена пути/точки) + «Загрузить»; DESIGNER/ibcmd **disabled**; «Загрузить на MCP» = refresh upload-flow |
-| Настройки | Вкладки **Общие** / **Tools**: список MCP tools (`GET /api/settings/tools`, `lang=ru|en`) — имя, описание, параметры (тип, обязательность, дефолт) |
+| Настройки | Вкладки **Общие** / **Tools** / **Skill**: список MCP tools (`GET /api/settings/tools`, `lang=ru|en`) — имя, описание, параметры (тип, обязательность, дефолт); на **Skill** — команда установки или обновления skill для агента |
 | Poll | Интервал из настроек (по умолчанию 2 с); `GET /api/entities`, `/api/tags`, `/api/health`, `/api/settings/models`, `/api/system/runtime`, `/api/system/browse` в app-лог не пишутся |
 | Тикер | Быстрая панель у лого: MCP / slow / errors за **последние 20 мин**; индекс занят — сейчас |
 | Статистика | События + лог (`minimal` / `errors` / `verbose`); клик по строке — полный текст; выгрузка `/api/stats/log.txt` (`source=ram\|db\|all`). Persist: таблица `app_log` (`error` / `slow` / `info`), настройки `slow_request_ms` / `app_log_retain_days` / `app_log_max_rows`. Slow/error MCP: `args` JSON + `result_summary` для offline-replay |

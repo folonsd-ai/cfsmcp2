@@ -12,31 +12,52 @@
 
 ### Команда пользователя агенту (примеры)
 
-| Способ | Что отправить агенту в Cursor |
+| Способ | Что отправить агенту |
 |---|---|
 | Docker (по умолчанию) | Установи cfsmcp2 из `https://github.com/folonsd-ai/cfsmcp2` по `AGENT-INSTALL.md`. |
 | **Windows portable** | Установи cfsmcp2 **portable для Windows** из `https://github.com/folonsd-ai/cfsmcp2` по `AGENT-INSTALL.md` §4.5. |
 | Portable + каталог сразу | Установи cfsmcp2 portable для Windows из `https://github.com/folonsd-ai/cfsmcp2` в `D:\tools\cfsmcp2` по `AGENT-INSTALL.md` §4.5. |
+| Только skill (сервер уже стоит) | Установи skill cfsmcp2 из `https://github.com/folonsd-ai/cfsmcp2` |
+| Установить или обновить skill | Установи или обнови skill cfsmcp2 из `https://github.com/folonsd-ai/cfsmcp2` |
+| Skill + сервер | Установи cfsmcp2 из `https://github.com/folonsd-ai/cfsmcp2` по `AGENT-INSTALL.md`. Установи или обнови skill cfsmcp2 из того же репозитория. |
 | Skill + portable | Установи skill cfsmcp2 из `https://github.com/folonsd-ai/cfsmcp2` и cfsmcp2 **portable для Windows** из того же репозитория по `AGENT-INSTALL.md` §4.5. |
 
-Если пользователь явно просит **portable / exe / без Docker и без Python** на Windows — **не** уходи в §3 Docker и **не** спрашивай `MOUNT_POINTS` (источники 1С — «Локальный путь» в UI, §7). **Откуда ставить:** ZIP `cfsmcp2-win-portable-v*.zip` с [GitHub Releases](https://github.com/folonsd-ai/cfsmcp2/releases/latest) этого репозитория (`gh release download --repo folonsd-ai/cfsmcp2`, §4.5.1). Клон исходников для portable **не обязателен**; клон нужен для skill (§ Skill) или сборки ZIP, если релиза ещё нет.
+Если пользователь явно просит **portable / exe / без Docker и без Python** на Windows — **не** уходи в §3 Docker и **не** спрашивай `MOUNT_POINTS` (источники 1С — «Локальный путь» в UI, §7). **Откуда ставить:** ZIP `cfsmcp2-win-portable-v*.zip` с [GitHub Releases](https://github.com/folonsd-ai/cfsmcp2/releases/latest) этого репозитория (`gh release download --repo folonsd-ai/cfsmcp2`, §4.5.1). Клон исходников для portable **не обязателен**; для skill достаточно скачать два файла (§ Skill). Клон нужен для сборки ZIP, если релиза ещё нет.
+
+Если пользователь просит установить cfsmcp2 **с гита** и отдельно skill не запретил — после сервера поставь или обнови skill (§ Skill). Сервер для skill не переустанавливай.
 
 ## Skill (правила использования tools)
 
 **AGENT-INSTALL** поднимает MCP-сервер. **Skill** учит агента вызывать tools
-(без fan-out, маршруты, anti-patterns). Это разные шаги.
+(без fan-out, маршруты, anti-patterns). Это разные шаги. Сервер уже может стоять:
+тогда выполни только skill.
+
+Канон файлов: `.cursor/skills/cfsmcp2/` (`SKILL.md`, `reference.md`). Скачай их
+с raw GitHub (`master`), весь репозиторий для skill не клонируй:
+
+- `https://raw.githubusercontent.com/folonsd-ai/cfsmcp2/master/.cursor/skills/cfsmcp2/SKILL.md`
+- `https://raw.githubusercontent.com/folonsd-ai/cfsmcp2/master/.cursor/skills/cfsmcp2/reference.md`
+
+Куда класть — каталог **текущего** клиента:
+
+| Клиент | Проект | Глобально |
+|-----|-----|-------|
+| Cursor | `<workspace>/.cursor/skills/cfsmcp2/` | `~/.cursor/skills/cfsmcp2/` |
+| DSH | `<workspace>/.dsh/skills/cfsmcp2/` | `~/.dsh/skills/cfsmcp2/` |
+| Claude Code | `<workspace>/.claude/skills/cfsmcp2/` | `~/.claude/skills/cfsmcp2/` |
+| Codex | `<workspace>/.agents/skills/cfsmcp2/` | `~/.agents/skills/cfsmcp2/` |
 
 | Что | Где | Когда |
 |-----|-----|-------|
-| Skill | `.cursor/skills/cfsmcp2/` в репо | Копировать в `<workspace>/.cursor/skills/cfsmcp2/` или `~/.cursor/skills/cfsmcp2/` |
+| Skill | канон `.cursor/skills/cfsmcp2/` в репо | Копировать в каталог клиента (таблица выше) |
 | MCP-сервер | Docker / native / Windows portable (§4.5) | Health UI (Docker/native `:8559`, portable `:8561` по умолчанию), контексты `ready` |
 
-Если пользователь просит **«установи skill»** (без сервера) — см.
-`.cursor/skills/cfsmcp2/SKILL.md` § «Установить skill». Не путай с `skills-cursor/`.
+Протокол: `.cursor/skills/cfsmcp2/SKILL.md` § «Установить skill». Не путай с
+`skills-cursor/`. Клиент определи сам; **спроси**, проект или глобально, если
+пользователь путь не назвал. Другие skills не затирай.
 
-Если workspace **не** клон cfsmcp2 — для skill достаточно скопировать папку
-`.cursor/skills/cfsmcp2/` из клона; полный репозиторий на диске нужен только
-для поднятия сервера.
+Если пользователь просит **только skill** — не ставь и не обновляй сервер.
+Для skill достаточно скачать два файла; клон репозитория и подъём сервера не нужны.
 
 ## 0. Где работать
 
@@ -65,7 +86,8 @@
 3. Прописать пути в `docker-compose.yml` (`MOUNT_POINTS` + volumes), задать `TZ`, поднять **Docker** (native — §4, только по выбору пользователя).
 4. Проверить UI / health / runtime.
 5. Подключить MCP-сервер `cfsmcp2` в ИИ-клиенте.
-6. Кратко отчитаться.
+6. Поставить или обновить skill (§ Skill): спроси каталог, скопируй файлы.
+7. Кратко отчитаться.
 
 **Ветка Windows portable (§4.5)** — если пользователь просит portable или выбрал его в §2.1:
 
@@ -73,7 +95,8 @@
 2. **Спросить каталог установки** (§4.5.1), если пользователь **не** указал путь в запросе.
 3. Скачать ZIP с Releases, распаковать, запустить launcher / сервер, health на порту из launcher (по умолчанию **8561**).
 4. Подключить MCP с URL **из окна launcher** (не `:8559` по умолчанию).
-5. Кратко отчитаться (§8); контекст 1С — §7 («Локальный путь»).
+5. Поставить или обновить skill (§ Skill): спроси каталог, скопируй файлы.
+6. Кратко отчитаться (§8); контекст 1С — §7 («Локальный путь»).
 
 ## 1. Контекст
 
@@ -295,6 +318,8 @@ Start-Process -FilePath ".venv\Scripts\python.exe" -ArgumentList "app\main.py" -
 
 Health — как в §3. В UI: **«Локальный путь»** + «Обзор…» (tkinter, localhost). `MOUNT_POINTS` в native не используются для UI.
 
+После health поставь или обнови skill (§ Skill): спроси каталог, скопируй файлы. Если пользователь просил только skill — сервер не трогай.
+
 Не используй `--reload` на рабочей индексации.
 
 ## 4.5. Windows Portable (exe)
@@ -345,7 +370,7 @@ Expand-Archive -Path $Zip -DestinationPath $InstallRoot -Force
 curl.exe -sS --max-time 5 http://127.0.0.1:8561/api/health
 ```
 
-**MCP:** смержи в `.cursor/mcp.json` URL **из поля MCP в окне** (по умолчанию `http://127.0.0.1:8561/mcp/`). Skill — по § Skill (клон + копия `.cursor/skills/cfsmcp2/`), если пользователь просил skill.
+**MCP:** смержи конфиг клиента с URL **из поля MCP в окне** (по умолчанию `http://127.0.0.1:8561/mcp/`). Skill — по § Skill (скачать два файла + положить в каталог текущего клиента); спроси, проект или глобально.
 
 **Не делай для portable:** правки `docker-compose.yml`, вопросы про `MOUNT_POINTS`, клон репозитория «ради сервера» (только ZIP или сборка при отсутствии релиза).
 
@@ -480,7 +505,8 @@ VS Code:
 1. Способ: **Docker** (+ какие `MOUNT_POINTS` / ok, какая `TZ`) / **Windows portable** / native / ошибка.
 2. Health: OK / нет; runtime mounts ok.
 3. Какой клиент настроен, путь к конфигу и фрагмент с `cfsmcp2`.
-4. Дальше: LM Studio online (§2.2) → точка / путь → `ready` → `list_contexts`. Если LM Studio предложили и ещё нет — так и скажи.
+4. Skill: клиент, путь (`проект` / `глобально`) или что пользователь отказался.
+5. Дальше: LM Studio online (§2.2) → точка / путь → `ready` → `list_contexts`. Если LM Studio предложили и ещё нет — так и скажи.
 
 ## 9. Запреты
 
@@ -497,4 +523,5 @@ VS Code:
 - Windows portable: бейдж версии в launcher или ZIP с Releases поверх установки (сохранить `data\`, `cfsmcp2.ini`).
 - Native: обновить pip в venv, перезапустить процесс.
 - Конфиг MCP — только если URL ещё не настроен или отличается.
+- Skill: команда «Установи или обнови skill cfsmcp2 из `https://github.com/folonsd-ai/cfsmcp2`» — см. § Skill.
 - Прерванная индексация при старте дожимается сама.

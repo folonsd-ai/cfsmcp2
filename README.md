@@ -1,6 +1,6 @@
 # cfsmcp2
 
-Версия **0.2.41**
+Версия **0.2.42**
 
 > **Если ты ИИ-агент** и тебе нужно установить или обновить cfsmcp2, перейди к [AGENT-INSTALL.md](AGENT-INSTALL.md) и следуй инструкциям оттуда. Текущий файл — обзор для человека.
 
@@ -13,60 +13,69 @@
 
 ## Skill для агента (использование MCP)
 
-Каталог в репозитории: `.cursor/skills/cfsmcp2/` (`SKILL.md`, `reference.md`).
+Канон в репозитории: `.cursor/skills/cfsmcp2/` (`SKILL.md`, `reference.md`).
 
 Skill учит агента **как вызывать** MCP tools (scoping, маршруты, anti-patterns).
 **Skill ≠ MCP-сервер** — для tools нужен ещё поднятый cfsmcp2 по [AGENT-INSTALL.md](AGENT-INSTALL.md).
+Если сервер уже стоит, достаточно поставить или обновить skill.
 
-### Куда ставить
-
-| Вариант | Путь |
-|---------|------|
-| Только в одном проекте | `<ваш-проект>/.cursor/skills/cfsmcp2/` |
-| Во всех проектах (Linux/macOS) | `~/.cursor/skills/cfsmcp2/` |
-| Во всех проектах (Windows) | `%USERPROFILE%\.cursor\skills\cfsmcp2\` |
-
-Не использовать `~/.cursor/skills-cursor/` — служебный каталог Cursor.
+Агент по команде ниже скачивает только `SKILL.md` и `reference.md` с GitHub
+(весь репозиторий клонировать не нужно), определяет клиент (Cursor, DSH,
+Claude Code, Codex) и **спросит**, класть skill в проект или глобально.
 
 ### Через агента (проще всего)
 
-Откройте **целевой** проект в Cursor:
+Откройте **целевой** проект:
 
 > Установи skill cfsmcp2 из `https://github.com/folonsd-ai/cfsmcp2`
+
+Если сервер уже стоит — только skill:
+
+> Установи или обнови skill cfsmcp2 из `https://github.com/folonsd-ai/cfsmcp2`
 
 Skill + сервер одной командой:
 
 > Установи skill cfsmcp2 из `https://github.com/folonsd-ai/cfsmcp2` и подними MCP по `AGENT-INSTALL.md`
 
-Если репозиторий cfsmcp2 уже открыт — skill на месте, копировать не нужно.
+Если открыт клон cfsmcp2 в Cursor — skill уже на месте. Для DSH, Claude Code и
+Codex агент копирует те же файлы в каталог этого клиента.
 
-### Вручную (Windows PowerShell, skill в текущий проект)
+### Куда агент кладёт skill
 
-```powershell
-git clone --depth 1 https://github.com/folonsd-ai/cfsmcp2.git $env:TEMP\cfsmcp2
-New-Item -ItemType Directory -Force -Path ".\.cursor\skills" | Out-Null
-Copy-Item -Recurse -Force "$env:TEMP\cfsmcp2\.cursor\skills\cfsmcp2" ".\.cursor\skills\cfsmcp2"
-```
+| Клиент | Проект | Глобально |
+|--------|--------|-----------|
+| Cursor | `<проект>/.cursor/skills/cfsmcp2/` | `~/.cursor/skills/cfsmcp2/` |
+| DSH | `<проект>/.dsh/skills/cfsmcp2/` | `~/.dsh/skills/cfsmcp2/` |
+| Claude Code | `<проект>/.claude/skills/cfsmcp2/` | `~/.claude/skills/cfsmcp2/` |
+| Codex | `<проект>/.agents/skills/cfsmcp2/` | `~/.agents/skills/cfsmcp2/` |
 
-Linux / macOS — см. `.cursor/skills/cfsmcp2/SKILL.md` § «Установить skill».
+Не использовать `~/.cursor/skills-cursor/` — служебный каталог Cursor.
 
-Подробности и обновление: [.cursor/skills/cfsmcp2/SKILL.md](.cursor/skills/cfsmcp2/SKILL.md).
+Подробности: [.cursor/skills/cfsmcp2/SKILL.md](.cursor/skills/cfsmcp2/SKILL.md).
 
 ## Как попросить агента поставить cfsmcp2
 
-Установка — протокол, который выполняет сам ИИ-агент. Откройте проект в Cursor и отправьте:
+Установка — протокол, который выполняет сам ИИ-агент. Откройте проект и отправьте:
 
 > Установи cfsmcp2 из `https://github.com/folonsd-ai/cfsmcp2` по `AGENT-INSTALL.md`.
 
-Если репозиторий уже открыт в Cursor:
+> Установи или обнови skill cfsmcp2 из `https://github.com/folonsd-ai/cfsmcp2`
+
+Если репозиторий уже открыт:
 
 > Установи / обнови cfsmcp2 по `AGENT-INSTALL.md`.
+
+> Установи или обнови skill cfsmcp2 из `https://github.com/folonsd-ai/cfsmcp2`
+
+Если сервер уже стоит, достаточно второй фразы. Агент спросит, куда положить skill.
 
 Агент сам клонирует (если нужно), проверяет Docker и LM Studio. Если Docker нет — предложит [Docker Desktop](https://docs.docker.com/get-docker/) (на Linux — Engine + Compose), на Windows — **portable exe** (§4.5) или native (venv). Если на `127.0.0.1:1234` нет ответа — предложит [LM Studio](https://lmstudio.ai/) (Local Server, порт 1234). Дальше: для Docker — точки подключения (`MOUNT_POINTS` + volumes); для portable — ZIP с Releases в **каталог, который вы укажете** (агент спросит, если путь не в команде), health, MCP. Выгрузку 1С указывают в UI («Точка подключения» в Docker, «Локальный путь» в portable/native) — без zip на сервер.
 
 Если нужен именно локальный venv без контейнера:
 
 > Установи cfsmcp2 по `AGENT-INSTALL.md`, способ native.
+
+> Установи или обнови skill cfsmcp2 из `https://github.com/folonsd-ai/cfsmcp2`
 
 На **Windows** без Docker и без Python — portable-сборка (exe + launcher):
 
@@ -75,6 +84,10 @@ Linux / macOS — см. `.cursor/skills/cfsmcp2/SKILL.md` § «Установи�
 С указанием каталога (агент не переспрашивает):
 
 > Установи cfsmcp2 portable для Windows из `https://github.com/folonsd-ai/cfsmcp2` в `D:\tools\cfsmcp2` по `AGENT-INSTALL.md` §4.5.
+
+После установки сервера (или если он уже стоит):
+
+> Установи или обнови skill cfsmcp2 из `https://github.com/folonsd-ai/cfsmcp2`
 
 ### Windows Portable (exe)
 
@@ -221,7 +234,7 @@ Base URL можно указывать с `/v1` или без — `/v1/embedding
 
 ## UI (кратко)
 
-Точка подключения (Docker) / локальный путь (native) или upload; бейджи Отчёт/Выгрузка и CF/CFE; один выключатель строки (`enabled`); копия ready-сущности; теги; статистика; ru/en. Настройки: вкладка **Tools** — список MCP tools с параметрами; в «Источнике» — «Сохранить» путь без перезагрузки; при создании — имя и комментарий.
+Точка подключения (Docker) / локальный путь (native) или upload; бейджи Отчёт/Выгрузка и CF/CFE; один выключатель строки (`enabled`); копия ready-сущности; теги; статистика; ru/en. Настройки: вкладки **Tools** (список MCP tools с параметрами) и **Skill** (команда установки или обновления skill); в «Источнике» — «Сохранить» путь без перезагрузки; при создании — имя и комментарий.
 
 ## License
 
